@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<title>铁路旅行</title>
+<link rel="stylesheet" href="/vendor/maplibre-gl.css">
+<style>
+#credits {position:absolute;right:20px;bottom:14px;z-index:30;color:white;font:13px sans-serif;text-shadow:0 1px 4px #000;pointer-events:none}
+</style>
+<style>
+  html,body{margin:0;padding:0;width:1920px;height:1080px;overflow:hidden;background:#08131f;
+    font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;}
+  #map{position:absolute;inset:0;width:1920px;height:1080px;background:linear-gradient(180deg,#8fb3cf 0%,#b9cddd 45%,#dfe9f1 100%);}
+  .hud{position:absolute;inset:0;pointer-events:none;}
+  .vignette{position:absolute;inset:0;background:radial-gradient(120% 85% at 50% 45%,rgba(0,0,0,0) 55%,rgba(3,10,20,.55) 100%);}
+  .topline{position:absolute;left:0;top:0;width:100%;height:180px;background:linear-gradient(180deg,rgba(4,12,22,.42),rgba(4,12,22,0));}
+  .botline{position:absolute;left:0;bottom:0;width:100%;height:190px;background:linear-gradient(0deg,rgba(4,12,22,.78),rgba(4,12,22,0));}
+
+  #brand{position:absolute;left:56px;top:44px;}
+  #brand .k{font-size:20px;letter-spacing:6px;color:#7fd4ff;font-weight:600;}
+  #brand .t{font-size:46px;font-weight:800;color:#fff;letter-spacing:1px;margin-top:6px;
+    text-shadow:0 4px 22px rgba(0,0,0,.65);}
+  #brand .t em{font-style:normal;color:#8ef2a8;}
+  #brand .s{font-size:18px;color:rgba(220,238,255,.72);margin-top:8px;letter-spacing:2px;}
+
+  #clock{position:absolute;right:56px;top:46px;text-align:right;color:#eaf6ff;}
+  #clock .no{font-size:30px;font-weight:800;letter-spacing:3px;color:#fff;}
+  #clock .no span{color:#8ef2a8;}
+  #clock .time{font-size:56px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:2px;
+    margin-top:2px;text-shadow:0 4px 22px rgba(0,0,0,.6);}
+  #clock .sub{font-size:17px;color:rgba(200,226,255,.75);letter-spacing:2px;margin-top:2px;}
+
+  .place{position:absolute;transform-origin:50% 50%;white-space:nowrap;font-weight:800;
+    -webkit-text-stroke:3px #ffffff;paint-order:stroke fill;
+    text-shadow:0 6px 20px rgba(2,18,40,.55), 0 2px 6px rgba(2,18,40,.45);}
+  .place.sta{color:#63b6ff;font-size:40px;}
+  .place.sta.big{color:#4aa8ff;font-size:54px;}
+  .place.geo{color:#5ee08a;font-size:34px;}
+  .place .zh{display:block;}
+  .place .sub{display:block;font-size:15px;color:#dff3ff;-webkit-text-stroke:0;letter-spacing:2px;
+    text-align:center;margin-top:2px;text-shadow:0 2px 10px rgba(0,20,40,.6);}
+
+  #card{position:absolute;left:56px;bottom:150px;min-width:520px;padding:22px 30px 24px;
+    background:linear-gradient(105deg,rgba(6,20,36,.86),rgba(6,20,36,.42));
+    border-left:6px solid #8ef2a8;}
+  #card .n{font-size:44px;font-weight:800;color:#fff;letter-spacing:2px;}
+  #card .r{font-size:18px;color:#9fe8ff;letter-spacing:3px;margin-top:6px;}
+  #card .d{font-size:24px;color:#ffd977;margin-top:10px;letter-spacing:1px;font-weight:700;}
+  #card .km{font-size:16px;color:rgba(210,232,255,.7);margin-top:8px;letter-spacing:2px;}
+
+  #minimapWrap{position:absolute;right:56px;bottom:44px;width:362px;z-index:18;
+    border:1px solid rgba(202,234,237,.32);border-radius:10px;overflow:hidden;
+    box-shadow:0 8px 26px rgba(0,0,0,.32);background:rgba(10,26,35,.95);color:#edf6f6;}
+  #minimapHead,#miniFooter{display:flex;align-items:baseline;justify-content:space-between;padding:9px 13px;gap:12px;}
+  #minimapHead{font-size:17px;font-weight:650;letter-spacing:1px;}
+  #miniPercent{color:#92f5ad;font:700 19px system-ui,sans-serif;font-variant-numeric:tabular-nums;}
+  #minimap {width:362px;height:180px;display:block;}
+  #miniFooter {border-top:1px solid rgba(210,238,245,.14);font-size:14px;white-space:nowrap;}
+  #miniDistance {color:#c6d6db;font-variant-numeric:tabular-nums;}
+  #next {text-align:right;overflow:hidden;text-overflow:ellipsis;}
+  #nextName {font-weight:700;margin-right:5px;}
+  #nextMeta {color:#a5c3cc;}
+
+  #bar{position:absolute;left:0;bottom:0;height:5px;width:100%;background:rgba(255,255,255,.13);}
+  #barIn{height:100%;width:0;background:linear-gradient(90deg,#8ef2a8,#5fd8ff);box-shadow:0 0 16px #8ef2a8;}
+
+  #titlecard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(80% 60% at 50% 50%,rgba(2,10,20,.44),rgba(2,10,20,.74));}
+  #titlecard .a{font-size:26px;letter-spacing:14px;color:#8ef2a8;}
+  #titlecard .b{font-size:96px;font-weight:900;color:#fff;letter-spacing:4px;margin-top:18px;
+    text-shadow:0 10px 44px rgba(0,0,0,.75);}
+  #titlecard .b span{color:#7fd4ff;}
+  #titlecard .c{font-size:24px;color:rgba(225,240,255,.85);letter-spacing:8px;margin-top:22px;}
+  #titlecard .d{font-size:18px;color:rgba(210,232,255,.82);letter-spacing:4px;margin-top:14px;}
+  #fadeBlack{position:absolute;inset:0;background:#000;}
+
+#credits {position:absolute;right:20px;bottom:14px;z-index:30;color:white;font:13px sans-serif;text-shadow:0 1px 4px #000;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="hud">
+  <div class="vignette"></div>
+  <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(200,226,246,.22) 0%,rgba(203,227,246,.10) 22%,rgba(200,226,246,0) 46%);"></div>
+  <div class="topline"></div><div class="botline"></div>
+
+  <div id="brand">
+    <div class="k" id="journeyName"></div>
+    <div class="t" id="journeyTitle"></div>
+  </div>
+
+  <div id="clock">
+    <div class="time" id="clockTime"></div>
+    <div class="sub" id="clockSub"></div>
+  </div>
+
+  <div id="card"><div class="n" id="cardName"></div><div class="r" id="cardRole">始发站</div>
+    <div class="d" id="cardTime"></div><div class="km" id="cardKm">里程 0 km</div></div>
+
+  <div id="minimapWrap">
+    <div id="minimapHead"><span>全程进度</span><span id="miniPercent">0%</span></div>
+    <canvas id="minimap" width="724" height="360"></canvas>
+    <div id="miniFooter"><span id="miniDistance"></span><span id="next"><span id="nextName"></span><span id="nextMeta"></span></span></div>
+  </div>
+
+  <div id="bar"><div id="barIn"></div></div>
+
+  <div id="titlecard"></div>
+  <div id="fadeBlack"></div>
+</div>
+<script src="/vendor/maplibre-gl.js"></script>
+<div id="credits"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "rail-journey-template",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node server.cjs", "render": "node render-frames.cjs" },
+  "dependencies": {
+    "maplibre-gl": "4.7.1",
+    "puppeteer-core": "23.11.1",
+    "three": "0.160.0"
+  }
+}
